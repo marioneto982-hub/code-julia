@@ -1,0 +1,61 @@
+name: Deploy Supabase Edge Functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy Edge Functions
+        run: |
+          # --- IA / mensageria ---
+          supabase functions deploy ai-agent --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy send-whatsapp --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy enqueue-inbound-message --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy process-message-queue --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+
+          # --- Pagamentos ---
+          supabase functions deploy payment-webhook --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy process-asaas-webhook-post --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy generate-payment --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy send-payment-link --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy validate-payment-proof --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy save-payment-credentials --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy overdue-auto-charge --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+
+          # --- Acordos / assinatura ---
+          supabase functions deploy generate-agreement --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy send-to-zapsign --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy zapsign-webhook --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy process-zapsign-post-sign --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy cancel-agreement --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+
+          # --- Portal / acesso ---
+          supabase functions deploy portal-authenticate --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+
+          # --- Importação / manutenção ---
+          supabase functions deploy health-check --project-ref fpbpsemgbynkwzbcpixa
+          supabase functions deploy api-import-cases --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy overdue-handler --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+      - name: Push Migrations (if any)
+        run: supabase db push --project-ref fpbpsemgbynkwzbcpixa
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

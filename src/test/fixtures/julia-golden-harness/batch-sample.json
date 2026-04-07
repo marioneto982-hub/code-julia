@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "scenario_id": "I.2",
+      "label": "pass",
+      "response_text": "Só falta alinhar um detalhe: você confirma a entrada combinada e seguimos para o próximo passo?"
+    },
+    {
+      "scenario_id": "I.2",
+      "label": "escala indevida",
+      "response_text": "Entendi. Vou encaminhar para um especialista só para confirmar a entrada."
+    }
+  ]
+}

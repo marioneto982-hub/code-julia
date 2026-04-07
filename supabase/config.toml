@@ -1,0 +1,14 @@
+project_id = "fpbpsemgbynkwzbcpixa"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[auth]
+site_url = "https://www.recuperacrm.com.br"
+additional_redirect_urls = [
+  "https://www.recuperacrm.com.br/**",
+  "https://recuperacrm.com.br/**",
+  "http://localhost:3000/**"
+]

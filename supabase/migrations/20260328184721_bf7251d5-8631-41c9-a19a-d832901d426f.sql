@@ -1,0 +1,1 @@
+ALTER FUNCTION public.fn_calc_daily_interest() SET search_path = 'public';

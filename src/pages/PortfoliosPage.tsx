@@ -1,0 +1,442 @@
+import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Building2, Plus, Search, Upload, AlertTriangle,
+  CheckCircle, XCircle, Archive,
+} from "lucide-react";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface ClientPortfolio {
+  id: string;
+  tenant_id: string;
+  name: string;
+  store_name: string | null;
+  cnpj: string | null;
+  city: string | null;
+  state: string | null;
+  juros_diario: number;
+  carencia_dias: number;
+  status: string;
+  created_at: string;
+}
+
+interface PortfolioForm {
+  name: string;
+  store_name: string;
+  cnpj: string;
+  city: string;
+  state: string;
+  juros_diario: string;
+  carencia_dias: string;
+}
+
+const EMPTY_FORM: PortfolioForm = {
+  name: "",
+  store_name: "",
+  cnpj: "",
+  city: "",
+  state: "",
+  juros_diario: "0.1",
+  carencia_dias: "2",
+};
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function formatCnpj(v: string | null) {
+  if (!v) return "—";
+  const d = v.replace(/\D/g, "");
+  if (d.length === 14)
+    return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+  return v;
+}
+
+const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline"; icon: typeof CheckCircle }> = {
+  ativa:     { label: "Ativa",     variant: "default",     icon: CheckCircle },
+  inativa:   { label: "Inativa",   variant: "secondary",   icon: XCircle },
+  arquivada: { label: "Arquivada", variant: "outline",      icon: Archive },
+};
+
+// ─── Hooks ────────────────────────────────────────────────────────────────────
+
+function usePortfolios(tenantId: string | null) {
+  return useQuery<ClientPortfolio[]>({
+    queryKey: ["client_portfolios", tenantId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("client_portfolios")
+        .select("*")
+        .eq("tenant_id", tenantId!)
+        .neq("status", "arquivada")
+        .order("name");
+      if (error) throw error;
+      return (data ?? []) as ClientPortfolio[];
+    },
+    enabled: !!tenantId,
+  });
+}
+
+function useCreatePortfolio(tenantId: string | null) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (form: PortfolioForm) => {
+      const { error } = await supabase.from("client_portfolios").insert({
+        tenant_id: tenantId!,
+        name: form.name.trim(),
+        store_name: form.store_name.trim() || null,
+        cnpj: form.cnpj.replace(/\D/g, "") || null,
+        city: form.city.trim() || null,
+        state: form.state.trim() || null,
+        juros_diario: parseFloat(form.juros_diario) || 0.1,
+        carencia_dias: parseInt(form.carencia_dias, 10) || 2,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["client_portfolios"] }),
+  });
+}
+
+// ─── New Portfolio Dialog ─────────────────────────────────────────────────────
+
+function NewPortfolioDialog({ tenantId }: { tenantId: string | null }) {
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<PortfolioForm>(EMPTY_FORM);
+  const { toast } = useToast();
+  const create = useCreatePortfolio(tenantId);
+
+  function set(field: keyof PortfolioForm, value: string) {
+    setForm(f => ({ ...f, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.name.trim()) {
+      toast({ title: "Nome é obrigatório", variant: "destructive" });
+      return;
+    }
+    try {
+      await create.mutateAsync(form);
+      toast({ title: "Carteira criada com sucesso!" });
+      setForm(EMPTY_FORM);
+      setOpen(false);
+    } catch (err) {
+      toast({ title: "Erro ao criar carteira", description: String(err), variant: "destructive" });
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={o => { setOpen(o); if (!o) setForm(EMPTY_FORM); }}>
+      <DialogTrigger asChild>
+        <Button className="gap-2">
+          <Plus className="h-4 w-4" />
+          Nova Carteira
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Nova Carteira de Cliente</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            {/* Name */}
+            <div className="col-span-2 space-y-1">
+              <Label htmlFor="cp-name">Nome da carteira *</Label>
+              <Input
+                id="cp-name"
+                value={form.name}
+                onChange={e => set("name", e.target.value)}
+                placeholder="Ex.: Lojas Rede Sul Q1/2025"
+              />
+            </div>
+
+            {/* Store name */}
+            <div className="col-span-2 space-y-1">
+              <Label htmlFor="cp-store">Nome da loja / empresa</Label>
+              <Input
+                id="cp-store"
+                value={form.store_name}
+                onChange={e => set("store_name", e.target.value)}
+                placeholder="Razão social ou nome fantasia"
+              />
+            </div>
+
+            {/* CNPJ */}
+            <div className="space-y-1">
+              <Label htmlFor="cp-cnpj">CNPJ</Label>
+              <Input
+                id="cp-cnpj"
+                value={form.cnpj}
+                onChange={e => set("cnpj", e.target.value)}
+                placeholder="00.000.000/0001-00"
+              />
+            </div>
+
+            {/* State */}
+            <div className="space-y-1">
+              <Label htmlFor="cp-state">UF</Label>
+              <Input
+                id="cp-state"
+                value={form.state}
+                onChange={e => set("state", e.target.value.toUpperCase().slice(0, 2))}
+                placeholder="SP"
+                maxLength={2}
+              />
+            </div>
+
+            {/* City */}
+            <div className="col-span-2 space-y-1">
+              <Label htmlFor="cp-city">Cidade</Label>
+              <Input
+                id="cp-city"
+                value={form.city}
+                onChange={e => set("city", e.target.value)}
+                placeholder="São Paulo"
+              />
+            </div>
+
+            {/* juros_diario */}
+            <div className="space-y-1">
+              <Label htmlFor="cp-juros">Juros diário (%)</Label>
+              <Input
+                id="cp-juros"
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.juros_diario}
+                onChange={e => set("juros_diario", e.target.value)}
+              />
+            </div>
+
+            {/* carencia_dias */}
+            <div className="space-y-1">
+              <Label htmlFor="cp-carencia">Carência (dias)</Label>
+              <Input
+                id="cp-carencia"
+                type="number"
+                min="0"
+                step="1"
+                value={form.carencia_dias}
+                onChange={e => set("carencia_dias", e.target.value)}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={create.isPending}>
+              {create.isPending ? "Criando..." : "Criar Carteira"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ─── Portfolio Card ───────────────────────────────────────────────────────────
+
+function PortfolioCard({ p }: { p: ClientPortfolio }) {
+  const navigate = useNavigate();
+  const cfg = statusConfig[p.status] ?? statusConfig.inativa;
+  const StatusIcon = cfg.icon;
+
+  return (
+    <Card
+      className="hover:shadow-md transition-shadow cursor-pointer"
+      onClick={() => navigate(`/portfolios/${p.id}`)}
+    >
+      <CardContent className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex-1 min-w-0 space-y-2">
+            {/* Title */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Building2 className="h-4 w-4 text-muted-foreground shrink-0" />
+              <h3 className="font-semibold text-sm leading-tight truncate">{p.name}</h3>
+              <Badge variant={cfg.variant} className="gap-1 text-[10px]">
+                <StatusIcon className="h-3 w-3" />
+                {cfg.label}
+              </Badge>
+            </div>
+
+            {/* Store / CNPJ */}
+            {(p.store_name || p.cnpj) && (
+              <p className="text-xs text-muted-foreground">
+                {p.store_name && <span className="font-medium text-foreground">{p.store_name}</span>}
+                {p.cnpj && <span className="ml-1">({formatCnpj(p.cnpj)})</span>}
+              </p>
+            )}
+
+            {/* Location */}
+            {(p.city || p.state) && (
+              <p className="text-xs text-muted-foreground">
+                {[p.city, p.state].filter(Boolean).join(" — ")}
+              </p>
+            )}
+
+            {/* Financial params */}
+            <div className="flex items-center gap-4 flex-wrap">
+              <span className="text-xs text-muted-foreground">
+                Juros: <span className="font-medium text-foreground">{p.juros_diario}%/dia</span>
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Carência: <span className="font-medium text-foreground">{p.carencia_dias} dias</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Import button — stopPropagation so card click doesn't fire */}
+          <Button
+            size="sm"
+            variant="outline"
+            className="shrink-0 gap-1.5"
+            onClick={e => { e.stopPropagation(); navigate(`/import/parcelas?portfolio_id=${p.id}`); }}
+          >
+            <Upload className="h-3.5 w-3.5" />
+            Importar
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+export default function PortfoliosPage() {
+  const { tenantId } = useAuth();
+  const { data: portfolios = [], isLoading, isError, error } = usePortfolios(tenantId ?? null);
+  const [search, setSearch] = useState("");
+  /** Padrão: oculta arquivadas; use "all" para incluir todas. */
+  const [statusFilter, setStatusFilter] = useState("operational");
+
+  const filtered = useMemo(() => {
+    return portfolios.filter(p => {
+      if (statusFilter === "operational" && p.status === "arquivada") return false;
+      if (statusFilter !== "all" && statusFilter !== "operational" && p.status !== statusFilter) return false;
+      if (search) {
+        const s = search.toLowerCase();
+        return (
+          p.name.toLowerCase().includes(s) ||
+          (p.store_name?.toLowerCase().includes(s) ?? false) ||
+          (p.cnpj?.includes(s) ?? false) ||
+          (p.city?.toLowerCase().includes(s) ?? false)
+        );
+      }
+      return true;
+    });
+  }, [portfolios, search, statusFilter]);
+
+  return (
+    <AppLayout>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-start justify-between flex-wrap gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Carteiras de Clientes</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              {isLoading
+                ? "Carregando..."
+                : `${portfolios.length} carteira${portfolios.length !== 1 ? "s" : ""} cadastrada${portfolios.length !== 1 ? "s" : ""}`}
+            </p>
+          </div>
+          <NewPortfolioDialog tenantId={tenantId ?? null} />
+        </div>
+
+        {/* Filters */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="relative flex-1 min-w-[220px] max-w-sm">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nome, loja, CNPJ ou cidade..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="operational">Em operação (sem arquivadas)</SelectItem>
+              <SelectItem value="all">Todos (inclui arquivadas)</SelectItem>
+              <SelectItem value="ativa">Ativa</SelectItem>
+              <SelectItem value="inativa">Inativa</SelectItem>
+              <SelectItem value="arquivada">Arquivada</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Loading */}
+        {isLoading && (
+          <div className="grid gap-3">
+            {[1, 2, 3].map(i => (
+              <Card key={i}>
+                <CardContent className="p-5">
+                  <Skeleton className="h-20 w-full" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Error */}
+        {!isLoading && isError && (
+          <Card>
+            <CardContent className="p-8 text-center text-destructive flex flex-col items-center gap-2">
+              <AlertTriangle className="h-5 w-5" />
+              <span>{(error as Error)?.message ?? "Erro ao carregar carteiras."}</span>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Empty */}
+        {!isLoading && !isError && filtered.length === 0 && (
+          <Card>
+            <CardContent className="p-12 text-center">
+              <Building2 className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
+              <p className="font-medium text-sm">
+                {portfolios.length === 0
+                  ? "Nenhuma carteira cadastrada"
+                  : "Nenhuma carteira encontrada para os filtros aplicados"}
+              </p>
+              {portfolios.length === 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  Clique em "Nova Carteira" para começar.
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* List */}
+        {!isLoading && !isError && filtered.length > 0 && (
+          <div className="grid gap-3">
+            {filtered.map(p => (
+              <PortfolioCard key={p.id} p={p} />
+            ))}
+          </div>
+        )}
+      </div>
+    </AppLayout>
+  );
+}

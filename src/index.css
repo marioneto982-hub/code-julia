@@ -1,0 +1,276 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ═══ Neutral palette (cool gray) ═══ */
+    --color-base-0: 0 0% 100%;
+    --color-base-50: 210 17% 98%;
+    --color-base-100: 210 17% 95%;
+    --color-base-200: 210 16% 93%;
+    --color-base-300: 210 14% 89%;
+    --color-base-400: 211 12% 84%;
+    --color-base-500: 211 10% 71%;
+    --color-base-600: 211 10% 53%;
+    --color-base-700: 213 14% 33%;
+    --color-base-800: 215 19% 25%;
+    --color-base-900: 217 24% 15%;
+    --color-base-950: 220 26% 9%;
+
+    /* ═══ Accent (indigo) ═══ */
+    --color-accent-50: 226 100% 97%;
+    --color-accent-100: 226 100% 94%;
+    --color-accent-200: 228 96% 89%;
+    --color-accent-400: 234 89% 74%;
+    --color-accent-500: 239 84% 67%;
+    --color-accent-600: 243 75% 59%;
+    --color-accent-700: 245 58% 51%;
+    --color-accent-900: 244 47% 20%;
+
+    /* ═══ Semantic ═══ */
+    --color-success-50: 138 76% 97%;
+    --color-success-200: 141 79% 85%;
+    --color-success-500: 142 71% 45%;
+    --color-success-700: 142 64% 24%;
+    --color-warning-50: 48 100% 96%;
+    --color-warning-200: 48 96% 89%;
+    --color-warning-500: 38 92% 50%;
+    --color-warning-700: 32 95% 33%;
+    --color-danger-50: 0 86% 97%;
+    --color-danger-200: 0 93% 94%;
+    --color-danger-400: 0 84% 60%;
+    --color-danger-500: 0 72% 51%;
+    --color-danger-700: 0 64% 36%;
+    --color-info-50: 214 100% 97%;
+    --color-info-200: 213 97% 87%;
+    --color-info-500: 217 91% 60%;
+    --color-info-700: 224 76% 48%;
+
+    /* ═══ Surfaces ═══ */
+    --surface-app: var(--color-base-50);
+    --surface-panel: var(--color-base-0);
+    --surface-raised: var(--color-base-0);
+    --surface-sunken: var(--color-base-100);
+    --surface-interactive: var(--color-base-100);
+    --surface-interactive-hover: var(--color-base-200);
+    --surface-interactive-active: var(--color-accent-50);
+
+    /* ═══ Text ═══ */
+    --text-primary: var(--color-base-900);
+    --text-secondary: var(--color-base-600);
+    --text-tertiary: var(--color-base-500);
+    --text-disabled: var(--color-base-400);
+    --text-inverse: var(--color-base-0);
+    --text-accent: var(--color-accent-600);
+    --text-danger: var(--color-danger-700);
+    --text-success: var(--color-success-700);
+    --text-warning: var(--color-warning-700);
+
+    /* ═══ Borders ═══ */
+    --border-default: var(--color-base-200);
+    --border-strong: var(--color-base-300);
+
+    /* ═══ Shadows ═══ */
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,0.06), 0 4px 6px rgba(0,0,0,0.04);
+
+    /* ═══ Shadcn tokens (mapped) ═══ */
+    --background: var(--surface-app);
+    --foreground: var(--text-primary);
+    --card: var(--surface-panel);
+    --card-foreground: var(--text-primary);
+    --popover: var(--surface-panel);
+    --popover-foreground: var(--text-primary);
+    --primary: var(--color-accent-600);
+    --primary-foreground: var(--color-base-0);
+    --secondary: var(--color-base-100);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--color-base-100);
+    --muted-foreground: var(--text-secondary);
+    --accent: var(--surface-interactive-active);
+    --accent-foreground: var(--text-accent);
+    --destructive: var(--color-danger-500);
+    --destructive-foreground: var(--color-base-0);
+    --border: var(--border-default);
+    --input: var(--border-default);
+    --ring: var(--color-accent-500);
+    --radius: 0.375rem;
+
+    /* ═══ Status (legacy compat) ═══ */
+    --status-success: var(--color-success-500);
+    --status-warning: var(--color-warning-500);
+    --status-danger: var(--color-danger-500);
+    --status-info: var(--color-info-500);
+    --status-pending: 262 52% 47%;
+    --status-neutral: var(--color-base-600);
+
+    /* ═══ Stages ═══ */
+    --stage-initial: var(--color-info-500);
+    --stage-negotiation: 262 52% 47%;
+    --stage-agreement: var(--color-success-500);
+    --stage-overdue: var(--color-danger-500);
+    --stage-legal: 220 26% 20%;
+
+    /* ═══ Sidebar ═══ */
+    --sidebar-background: var(--color-base-950);
+    --sidebar-foreground: var(--color-base-300);
+    --sidebar-primary: var(--color-accent-400);
+    --sidebar-primary-foreground: var(--color-base-0);
+    --sidebar-accent: 220 26% 16%;
+    --sidebar-accent-foreground: var(--color-base-100);
+    --sidebar-border: 220 20% 14%;
+    --sidebar-ring: var(--color-accent-500);
+    --sidebar-muted: var(--color-base-500);
+  }
+
+  .dark {
+    --color-base-0: 220 20% 10%;
+    --color-base-50: 220 20% 8%;
+    --color-base-100: 220 18% 12%;
+    --color-base-200: 220 16% 16%;
+    --color-base-300: 220 14% 20%;
+    --color-base-400: 220 12% 30%;
+    --color-base-500: 220 10% 46%;
+    --color-base-600: 220 10% 60%;
+    --color-base-700: 220 14% 75%;
+    --color-base-800: 220 16% 85%;
+    --color-base-900: 220 18% 93%;
+    --color-base-950: 0 0% 98%;
+
+    --surface-app: 220 20% 6%;
+    --surface-panel: 220 18% 10%;
+    --surface-raised: 220 16% 13%;
+    --surface-sunken: 220 20% 5%;
+    --surface-interactive: 220 16% 13%;
+    --surface-interactive-hover: 220 14% 17%;
+
+    --sidebar-background: 220 20% 5%;
+    --sidebar-border: 220 16% 12%;
+    --sidebar-accent: 220 20% 14%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.57;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid hsl(var(--color-accent-500));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* ═══ Status badges (semantic) ═══ */
+  .status-badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium border;
+  }
+  .status-success {
+    background: hsl(var(--color-success-50));
+    color: hsl(var(--color-success-700));
+    border-color: hsl(var(--color-success-200));
+  }
+  .status-warning {
+    background: hsl(var(--color-warning-50));
+    color: hsl(var(--color-warning-700));
+    border-color: hsl(var(--color-warning-200));
+  }
+  .status-danger {
+    background: hsl(var(--color-danger-50));
+    color: hsl(var(--color-danger-700));
+    border-color: hsl(var(--color-danger-200));
+  }
+  .status-info {
+    background: hsl(var(--color-info-50));
+    color: hsl(var(--color-info-700));
+    border-color: hsl(var(--color-info-200));
+  }
+  .status-pending {
+    background: hsl(var(--color-accent-50));
+    color: hsl(var(--color-accent-700));
+    border-color: hsl(var(--color-accent-200));
+  }
+  .status-neutral {
+    background: hsl(var(--color-base-100));
+    color: hsl(var(--color-base-600));
+    border-color: hsl(var(--color-base-200));
+  }
+
+  /* ═══ Metric card ═══ */
+  .metric-card {
+    @apply rounded-lg border bg-card p-5 transition-all duration-150;
+    box-shadow: var(--shadow-xs);
+  }
+  .metric-card:hover {
+    border-color: hsl(var(--color-accent-400));
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ═══ Data table ═══ */
+  .data-table {
+    @apply w-full text-[13px];
+  }
+  .data-table thead {
+    background: hsl(var(--surface-sunken));
+  }
+  .data-table th {
+    @apply px-4 py-2.5 text-left font-medium tracking-wide;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: hsl(var(--text-secondary));
+    border-bottom: 1px solid hsl(var(--border-strong));
+  }
+  .data-table td {
+    @apply px-4 py-3;
+    border-bottom: 1px solid hsl(var(--border-default));
+    color: hsl(var(--text-primary));
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .data-table tbody tr {
+    transition: background 120ms ease;
+  }
+  .data-table tbody tr:hover td {
+    background: hsl(var(--surface-interactive));
+  }
+
+  /* ═══ Section label ═══ */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: hsl(var(--text-tertiary));
+  }
+
+  /* ═══ Mono text for IDs, values ═══ */
+  .font-mono-data {
+    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+    font-size: 12px;
+  }
+}
+
+/* ═══ Reduced motion ═══ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

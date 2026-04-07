@@ -1,0 +1,37 @@
+name: Deploy Supabase Edge Functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Deploy Edge Functions
+        run: |
+          supabase functions deploy ai-agent --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy send-whatsapp --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy health-check --project-ref fpbpsemgbynkwzbcpixa
+          supabase functions deploy api-import-cases --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+          supabase functions deploy overdue-handler --project-ref fpbpsemgbynkwzbcpixa --no-verify-jwt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+      - name: Push Migrations (if any)
+        run: supabase db push --project-ref fpbpsemgbynkwzbcpixa
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

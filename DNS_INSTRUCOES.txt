@@ -1,0 +1,124 @@
+========================================
+INSTRUÇÕES DNS — REGISTRO.BR
+Domínio: recuperacrm.com.br
+Data: 2026-03-31
+========================================
+
+STATUS ATUAL: DNS JÁ PROPAGADO!
+www.recuperacrm.com.br → 57bc452f775cb42e.vercel-dns-017.com
+https://www.recuperacrm.com.br → HTTP 200 OK ✓
+
+Se o DNS ainda não estiver funcionando na sua máquina,
+aguarde propagação ou limpe o cache DNS local:
+  Windows: ipconfig /flushdns
+  Mac/Linux: sudo dscacheutil -flushcache
+
+========================================
+REGISTROS DNS NO REGISTRO.BR (se necessário reconfigurar)
+========================================
+
+ACESSE: https://registro.br/painel/dominios/?dominio=recuperacrm.com.br
+
+Clique em "recuperacrm.com.br"
+Clique em "Configurar DNS" ou "Editar zona DNS"
+
+----------------------------------------
+REGISTROS A ADICIONAR:
+----------------------------------------
+
+REGISTRO 1 — Domínio raiz (recuperacrm.com.br)
+  Tipo:  A
+  Nome:  @ (ou deixar vazio)
+  Valor: 76.76.21.21
+  TTL:   3600
+
+REGISTRO 2 — Subdomínio www
+  Tipo:  CNAME
+  Nome:  www
+  Valor: cname.vercel-dns.com
+  TTL:   3600
+
+----------------------------------------
+APÓS SALVAR NO REGISTRO.BR:
+----------------------------------------
+
+Aguarde 5 a 30 minutos para propagação.
+Então execute no terminal para verificar:
+
+  vercel domains inspect recuperacrm.com.br
+  vercel domains inspect www.recuperacrm.com.br
+  curl -I https://www.recuperacrm.com.br
+
+Status "Valid Configuration" = tudo certo.
+
+========================================
+INSTRUÇÃO MANUAL — SUPABASE AUTH
+========================================
+
+Acesse: https://supabase.com/dashboard/project/fpbpsemgbynkwzbcpixa/auth/url-configuration
+
+1. Em "Site URL":
+   Alterar para: https://www.recuperacrm.com.br
+
+2. Em "Redirect URLs", adicionar:
+   https://www.recuperacrm.com.br/**
+   https://recuperacrm.com.br/**
+   (manter https://recuperacrm.lovable.app/** para não quebrar sessões)
+
+3. Clicar em "Save"
+
+NOTA: supabase/config.toml já foi atualizado com essas configurações
+e commitado no repositório (branch main).
+
+========================================
+INSTRUÇÃO MANUAL — GOOGLE OAUTH CONSOLE
+========================================
+
+Acesse: https://console.cloud.google.com/apis/credentials
+
+1. Clique no OAuth Client ID do RecuperaCRM
+2. Em "Authorized JavaScript origins", adicionar:
+   https://www.recuperacrm.com.br
+   https://recuperacrm.com.br
+
+3. Em "Authorized redirect URIs", adicionar:
+   https://fpbpsemgbynkwzbcpixa.supabase.co/auth/v1/callback
+   https://www.recuperacrm.com.br/auth/callback
+   https://recuperacrm.com.br/auth/callback
+
+4. Clicar em "Save"
+5. Aguardar até 5 minutos para propagar.
+
+========================================
+VERIFICAÇÃO FINAL
+========================================
+
+Execute após configurar os 3 itens acima:
+
+  # Verificar DNS
+  vercel domains inspect recuperacrm.com.br
+  vercel domains inspect www.recuperacrm.com.br
+
+  # Testar HTTP
+  curl -I https://www.recuperacrm.com.br
+  curl -I https://recuperacrm.com.br
+
+  # Status esperado: HTTP 200 OK
+
+========================================
+INFORMAÇÕES DO DEPLOY ATUAL
+========================================
+
+Vercel Project:  recuperacrm (marioneto982-5598s-projects)
+Deploy URL:      https://recuperacrm-dxr8vie2s-marioneto982-5598s-projects.vercel.app
+Deploy ID:       dpl_84NbHwyBdRgUe9mLinSYupUVTRSa
+Aliases:
+  → https://www.recuperacrm.com.br
+  → https://recuperacrm.com.br
+  → https://recuperacrm.vercel.app
+
+Supabase:
+  URL:        https://fpbpsemgbynkwzbcpixa.supabase.co
+  Project ID: fpbpsemgbynkwzbcpixa
+
+========================================

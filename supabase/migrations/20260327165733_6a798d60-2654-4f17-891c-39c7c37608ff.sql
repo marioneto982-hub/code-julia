@@ -1,0 +1,1 @@
+DELETE FROM idempotency_keys WHERE idempotency_key LIKE 'zapi-msg-%';

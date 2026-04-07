@@ -1,0 +1,1 @@
+ALTER TYPE ai_session_channel ADD VALUE IF NOT EXISTS 'test';

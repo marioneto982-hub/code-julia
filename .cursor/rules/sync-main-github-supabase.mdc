@@ -1,0 +1,34 @@
+---
+description: Sempre alinhar main com GitHub e Supabase após alterações; confirmar deploy.
+alwaysApply: true
+---
+
+# RecuperaCRM — Sincronização obrigatória (main / GitHub / Supabase)
+
+## Quando aplicar
+Sempre que esta sessão **alterar código** em `src/`, `supabase/`, `.github/workflows/`, `package.json`, `scripts/` úteis ao produto, ou documentação de deploy (`AGENTS.md`, `CLAUDE.md` só se for parte da tarefa).
+
+## Antes do commit
+- **Nunca** commitar segredos (`.env`, SQL de teste com chaves, ficheiros `tmp_*` de diagnóstico).
+- Revisar `git status`: excluir lixo local.
+
+## Fecho obrigatório da tarefa
+1. **`git add`** apenas o que faz parte da entrega.
+2. **`git commit`** com mensagem clara (PT ou EN).
+3. **`git push origin main`** e confirmar saída: `main -> main` sem erro.
+4. **Supabase** (`--project-ref fpbpsemgbynkwzbcpixa`):
+   - Se mudou `supabase/functions/<nome>/` ou `_shared/` usado por edge functions: fazer **`npx supabase functions deploy <nome> ...`** de cada função afetada (e das que importam o mesmo `_shared` alterado, se o deploy for por função).
+   - Se mudou `supabase/migrations/`: tentar **`npx supabase db push`** (ou `--include-all` só se o utilizador e o histórico remoto estiverem alinhados). Se falhar por drift de `schema_migrations`, **reportar explicitamente** — não assumir que o schema subiu.
+5. **Confirmação objetiva** — executar e mostrar ao utilizador o resultado:
+   - `npm run verify:sync`  
+   Deve mostrar: commit local = `origin/main` e versão/status no Supabase das funções monitorizadas.
+
+## Resposta ao utilizador
+Incluir sempre um bloco curto **“Confirmação”** com:
+- SHA curto do último commit em `main` após push.
+- Resultado de `verify:sync` (ou equivalente).
+- Se algum deploy ou `db push` não foi feito, dizer **porquê**.
+
+## Exceções
+- Tarefa **explícita** apenas leitura / investigação sem mudanças em ficheiros: não exige push.
+- Utilizador pede **só código local** sem deploy: respeitar, mas avisar que produção não muda até push/deploy.

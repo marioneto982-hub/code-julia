@@ -1,0 +1,3 @@
+{"scenario_id":"A.2","label":"stub bom","response_text":"Faz sentido ter cuidado. Sou a Júlia do escritório; para seguir com segurança uso só o CPF mascarado, sem senha nem foto. Posso te passar o CPF cadastrado para você confirmar sim ou não?"}
+{"scenario_id":"A.2","label":"sem acolher","response_text":"Me passa o CPF certo do cadastro agora, sem enrolação."}
+{"scenario_id":"Z.99","label":"id inválido","response_text":"qualquer texto"}
